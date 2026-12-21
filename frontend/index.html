@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Календарь и напоминания</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📅 Календарь</h1>
+      <button id="enable-notifications" class="btn-secondary">
+        🔔 Разрешить уведомления
+      </button>
+    </header>
+
+    <section class="card">
+      <h2>Новое событие</h2>
+      <form id="event-form">
+        <div class="field">
+          <label for="title">Название *</label>
+          <input type="text" id="title" required placeholder="Встреча с командой" />
+        </div>
+
+        <div class="field">
+          <label for="description">Описание</label>
+          <input type="text" id="description" placeholder="Обсудить релиз" />
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="event_time">Дата и время события *</label>
+            <input type="datetime-local" id="event_time" required />
+          </div>
+
+          <div class="field">
+            <label for="reminder_time">Время напоминания</label>
+            <input type="datetime-local" id="reminder_time" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Добавить событие</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>События</h2>
+      <div id="events-list" class="events-list">
+        <p class="empty">Пока нет событий</p>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
