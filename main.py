@@ -16,8 +16,7 @@ from schemas import EventCreate, EventOut
 from scheduler import pop_pending, scheduler, start_scheduler
 
 # Путь к папке frontend (на уровень выше backend)
-FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
-
+FRONTEND_DIR = Path(__file__).resolve().parent / "frontend"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
