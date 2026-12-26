@@ -2,56 +2,166 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Календарь и напоминания</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090e" />
+  <title>Chronos — Календарь и напоминания</title>
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-  <div class="container">
-    <header>
-      <h1>📅 Календарь</h1>
-      <button id="enable-notifications" class="btn-secondary">
-        🔔 Разрешить уведомления
-      </button>
-    </header>
+<body data-view="calendar">
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
 
-    <section class="card">
-      <h2>Новое событие</h2>
-      <form id="event-form">
-        <div class="field">
-          <label for="title">Название *</label>
-          <input type="text" id="title" required placeholder="Встреча с командой" />
-        </div>
-
-        <div class="field">
-          <label for="description">Описание</label>
-          <input type="text" id="description" placeholder="Обсудить релиз" />
-        </div>
-
-        <div class="row">
-          <div class="field">
-            <label for="event_time">Дата и время события *</label>
-            <input type="datetime-local" id="event_time" required />
+  <div class="app-shell">
+    <!-- Закреплённая шапка с верхним меню -->
+    <div class="sticky-top">
+      <header class="navbar glass">
+        <div class="brand">
+          <div class="brand-logo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="4"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
           </div>
-
-          <div class="field">
-            <label for="reminder_time">Время напоминания</label>
-            <input type="datetime-local" id="reminder_time" />
+          <div class="brand-text">
+            <h1 class="brand-title">Chronos</h1>
+            <p class="brand-sub">Календарь и напоминания</p>
           </div>
         </div>
 
-        <button type="submit" class="btn-primary">Добавить событие</button>
-      </form>
-    </section>
+        <div class="navbar-actions">
+          <div class="countdown-pill" id="countdown">⏳ ...</div>
+          <button id="enable-notifications" class="btn btn-ghost btn-notify">
+            <span>🔔</span> <span class="notify-label">Уведомления</span>
+          </button>
+        </div>
+      </header>
 
-    <section class="card">
-      <h2>События</h2>
-      <div id="events-list" class="events-list">
-        <p class="empty">Пока нет событий</p>
-      </div>
-    </section>
+      <!-- Верхнее меню навигации -->
+      <nav class="top-menu glass" aria-label="Основная навигация">
+        <button class="menu-btn active" data-view="calendar">
+          <span class="menu-icon">📅</span>
+          <span>Календарь</span>
+        </button>
+        <button class="menu-btn" data-view="events">
+          <span class="menu-icon">📋</span>
+          <span>События</span>
+          <span class="menu-badge" id="menu-events-count">0</span>
+        </button>
+        <button class="menu-btn" data-view="add">
+          <span class="menu-icon">✨</span>
+          <span>Добавить</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Рабочая область -->
+    <main class="workspace">
+      <!-- ПАНЕЛЬ 1: Календарь -->
+      <section class="panel glass calendar-panel" data-panel="calendar">
+        <div class="calendar-toolbar">
+          <div class="month-nav">
+            <button id="prev-month" class="icon-btn" aria-label="Предыдущий месяц">‹</button>
+            <h2 id="month-label" class="month-title">Декабрь 2026</h2>
+            <button id="next-month" class="icon-btn" aria-label="Следующий месяц">›</button>
+          </div>
+          <button id="today-btn" class="btn btn-subtle">Сегодня</button>
+        </div>
+
+        <div class="weekdays">
+          <span>Пн</span>
+          <span>Вт</span>
+          <span>Ср</span>
+          <span>Чт</span>
+          <span>Пт</span>
+          <span class="weekend">Сб</span>
+          <span class="weekend">Вс</span>
+        </div>
+
+        <div id="calendar-grid" class="calendar-grid"></div>
+
+        <div class="calendar-footer">
+          <span class="legend-item"><i class="dot dot-event"></i> Событие</span>
+          <span class="legend-item"><i class="dot dot-reminder"></i> Напоминание</span>
+          <span class="legend-item"><i class="dot dot-today"></i> Сегодня</span>
+        </div>
+      </section>
+
+      <!-- Панель выбранного дня (удобно на телефоне и десктопе) -->
+      <section class="panel glass selected-day-panel" data-panel="selected-day">
+        <div class="panel-header">
+          <div>
+            <h2 id="selected-day-title">Выбранный день</h2>
+            <p class="selected-day-sub" id="selected-day-sub">Нажмите на день в календаре</p>
+          </div>
+          <button id="selected-day-add-btn" class="btn btn-primary btn-sm">
+            + Событие
+          </button>
+        </div>
+        <div id="selected-day-list" class="selected-day-list"></div>
+      </section>
+
+      <!-- ПАНЕЛЬ 2: Форма добавления -->
+      <aside class="sidebar">
+        <section class="panel glass form-panel" data-panel="form">
+          <div class="panel-header">
+            <h2>Новое событие</h2>
+            <span class="tag">Быстро</span>
+          </div>
+
+          <form id="event-form" class="event-form">
+            <div class="field">
+              <label for="title">Название *</label>
+              <input type="text" id="title" required placeholder="Например: Созвон с командой" />
+            </div>
+
+            <div class="field">
+              <label for="description">Описание</label>
+              <input type="text" id="description" placeholder="Короткая заметка к событию" />
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="event_time">Дата и время *</label>
+                <input type="datetime-local" id="event_time" required />
+              </div>
+              <div class="field">
+                <label for="reminder_time">Напоминание</label>
+                <input type="datetime-local" id="reminder_time" />
+              </div>
+            </div>
+
+            <!-- Быстрые пресеты напоминания -->
+            <div class="quick-reminders">
+              <span class="quick-label">Напомнить:</span>
+              <button type="button" class="chip" data-remind="10">за 10 мин</button>
+              <button type="button" class="chip" data-remind="60">за 1 час</button>
+              <button type="button" class="chip" data-remind="1440">за 1 день</button>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+              + Добавить в календарь
+            </button>
+          </form>
+        </section>
+
+        <!-- ПАНЕЛЬ 3: Список событий (в сайдбаре на десктопе) -->
+        <section class="panel glass agenda-panel" data-panel="agenda">
+          <div class="panel-header">
+            <h2>События</h2>
+            <span id="events-count" class="badge">0</span>
+          </div>
+
+          <div id="events-list" class="events-list">
+            <div class="empty-state">Пока нет событий. Добавьте первое!</div>
+          </div>
+        </section>
+      </aside>
+    </main>
   </div>
 
+  <div id="toast-container" class="toast-container"></div>
   <script src="script.js"></script>
 </body>
 </html>
